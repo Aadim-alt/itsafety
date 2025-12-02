@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 5: IT Safety & Hardware Architecture - Complete Tutorial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #f1f5f9;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(236, 72, 153, 0.3) 0%, transparent 50%);
+            animation: bgMove 20s ease-in-out infinite;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-50px, -50px) rotate(180deg); }
+        }
+
+        /* Slide Container */
+        .slides-container {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) translateX(100px);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 3rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translate(-50%, -50%) translateX(0);
+        }
+
+        .slide.prev {
+            transform: translate(-50%, -50%) translateX(-100px);
+        }
+
+        /* Content Card */
+        .content-card {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 30px;
+            padding: 2rem 2.5rem;
+            max-width: 1300px;
+            max-height: 85vh;
+            width: 90%;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .content-card::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content-card::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .content-card::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.8rem;
+            text-align: center;
+            letter-spacing: -2px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: #ffffff;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 1rem 0 0.5rem;
+            color: #60a5fa;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 0.8rem;
+            color: #e2e8f0;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        /* Lists */
+        ul {
+            list-style: none;
+        }
+
+        li {
+            font-size: 1.05rem;
+            margin: 0.8rem 0;
+            padding-left: 2.5rem;
+            position: relative;
+            opacity: 0;
+            animation: fadeInUp 0.5s forwards;
+            color: #f1f5f9;
+            line-height: 1.5;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .slide.active li {
+            animation-play-state: running;
+        }
+
+        li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1.5rem;
+            height: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        li i {
+            position: absolute;
+            left: 0.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        li:nth-child(1) { animation-delay: 0.1s; }
+        li:nth-child(2) { animation-delay: 0.2s; }
+        li:nth-child(3) { animation-delay: 0.3s; }
+        li:nth-child(4) { animation-delay: 0.4s; }
+        li:nth-child(5) { animation-delay: 0.5s; }
+        li:nth-child(6) { animation-delay: 0.6s; }
+
+        /* Grid Layout */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.2rem;
+        }
+
+        /* Icon Box */
+        .icon-box {
+            background: rgba(51, 65, 85, 0.8);
+            padding: 1.2rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+
+        .icon-box:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+            background: rgba(51, 65, 85, 0.95);
+        }
+
+        .icon-box i {
+            font-size: 2.5rem;
+            margin-bottom: 0.8rem;
+            display: block;
+        }
+
+        .icon-box p {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            margin-bottom: 0.5rem;
+        }
+
+        .icon-box h3 {
+            font-size: 1.2rem;
+            color: #ffffff;
+            margin: 0.5rem 0;
+        }
+
+        .icon-box ul {
+            list-style: none;
+        }
+
+        .icon-box li::before {
+            display: none !important;
+            content: none !important;
+        }
+
+        .icon-box li {
+            padding-left: 0;
+            text-align: left;
+        }
+
+        .icon-box li i {
+            position: static;
+            transform: none;
+            margin-right: 0.5rem;
+            display: inline;
+        }
+
+        /* Images */
+        .slide-image {
+            max-width: 100%;
+            max-height: 280px;
+            border-radius: 15px;
+            margin: 1rem auto;
+            display: block;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .slide-image:hover {
+            transform: scale(1.05);
+        }
+
+        /* Navigation */
+        .nav-controls {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 1.5rem;
+        }
+
+        .nav-btn:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.3s ease;
+            z-index: 1000;
+        }
+
+        /* Slide Counter */
+        .slide-counter {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Fullscreen Button */
+        .fullscreen-btn {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+            z-index: 1000;
+        }
+
+        .fullscreen-btn:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .fullscreen-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Answer Box */
+        .answer-box {
+            background: rgba(16, 185, 129, 0.15);
+            border-left: 5px solid var(--success);
+            padding: 1.2rem 1.5rem;
+            border-radius: 12px;
+            margin: 0.8rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .answer-box p, .answer-box li {
+            color: #f1f5f9;
+        }
+
+        .answer-box h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-box {
+            background: rgba(99, 102, 241, 0.15);
+            border-left: 5px solid var(--primary);
+            padding: 1.2rem 1.5rem;
+            border-radius: 12px;
+            margin: 0.8rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .question-box p, .question-box h3 {
+            color: #f1f5f9;
+        }
+
+        .question-box h3 {
+            font-size: 1.2rem;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin: 0.25rem;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .badge-danger { background: rgba(239, 68, 68, 0.3); color: #ffffff; border: 1px solid rgba(239, 68, 68, 0.5); }
+        .badge-warning { background: rgba(245, 158, 11, 0.3); color: #ffffff; border: 1px solid rgba(245, 158, 11, 0.5); }
+        .badge-success { background: rgba(16, 185, 129, 0.3); color: #ffffff; border: 1px solid rgba(16, 185, 129, 0.5); }
+        .badge-info { background: rgba(99, 102, 241, 0.3); color: #ffffff; border: 1px solid rgba(99, 102, 241, 0.5); }
+
+        /* Video Link Hover Effect */
+        a:has(> div) > div {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        a:hover > div {
+            transform: scale(1.02);
+            box-shadow: 0 25px 50px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            h3 { font-size: 1.1rem; }
+            p { font-size: 0.95rem; }
+            li { font-size: 0.95rem; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .content-card { padding: 1.5rem; max-height: 90vh; }
+            .nav-btn { width: 50px; height: 50px; }
+            .slide { padding: 1rem; }
+            .icon-box { padding: 1rem; }
+            .slide-image { max-height: 200px; }
+        }
+
+        /* Remove scroll container - content should fit in viewport */
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="progress-bar" id="progress"></div>
+    <div class="slide-counter" id="counter">1 / 27</div>
+    <button class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()" title="Toggle Fullscreen">
+        <i class="fa-solid fa-expand" id="fullscreenIcon"></i>
+    </button>
+
+    <div class="slides-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <div class="content-card" style="text-align: center;">
+                <i class="fa-solid fa-microchip" style="font-size: 5rem; color: var(--primary); margin-bottom: 2rem; animation: pulse 2s infinite;"></i>
+                <h1>Week 5 Tutorial</h1>
+                <p style="font-size: 2rem; margin: 2rem 0; color: #ffffff; font-weight: 600;">IT Safety & Hardware Architecture</p>
+                <p style="font-size: 1.4rem; color: #cbd5e1;">Complete Lecture Review + Tutorial Q&A</p>
+                <div style="margin-top: 3rem;">
+                    <span class="badge badge-info"><i class="fa-solid fa-shield-halved"></i> Safety</span>
+                    <span class="badge badge-warning"><i class="fa-solid fa-bolt"></i> ESD Protection</span>
+                    <span class="badge badge-success"><i class="fa-solid fa-tools"></i> Hardware Tools</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Safety Overview -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-shield-halved"></i> IT Safety Overview</h2>
+                <img src="images/it_safety.png" alt="IT Safety" class="slide-image">
+                <div class="grid-3" style="margin-top: 2rem;">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-user-shield" style="color: #10b981;"></i>
+                        <h3 style="font-size: 1.3rem; margin: 0.5rem 0; color: #ffffff;">Personal Safety</h3>
+                        <p style="font-size: 1.1rem; color: #cbd5e1;">Prevent injuries</p>
+                    </div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-laptop" style="color: #60a5fa;"></i>
+                        <h3 style="font-size: 1.3rem; margin: 0.5rem 0; color: #ffffff;">Equipment Safety</h3>
+                        <p style="font-size: 1.1rem; color: #cbd5e1;">Protect devices</p>
+                    </div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-leaf" style="color: #10b981;"></i>
+                        <h3 style="font-size: 1.3rem; margin: 0.5rem 0; color: #ffffff;">Environmental</h3>
+                        <p style="font-size: 1.1rem; color: #cbd5e1;">Proper disposal</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: General Safety Guidelines -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-triangle-exclamation"></i> General Safety Guidelines</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3><i class="fa-solid fa-hand"></i> Physical Safety</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> Remove jewelry and watches</li>
+                            <li><i class="fa-solid fa-check"></i> Avoid loose clothing</li>
+                            <li><i class="fa-solid fa-check"></i> Keep work area clean and organized</li>
+                            <li><i class="fa-solid fa-check"></i> Use proper lifting techniques</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3><i class="fa-solid fa-bolt"></i> Electrical Safety</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> Disconnect power before working</li>
+                            <li><i class="fa-solid fa-check"></i> Never work on live circuits</li>
+                            <li><i class="fa-solid fa-check"></i> Check voltage ratings</li>
+                            <li><i class="fa-solid fa-check"></i> Use insulated tools</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: High Voltage Warnings -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-bolt-lightning"></i> High Voltage Warnings</h2>
+                <div class="answer-box" style="background: rgba(239, 68, 68, 0.2); border-color: var(--danger);">
+                    <h3 style="color: #ffffff; margin-top: 0;"><i class="fa-solid fa-skull-crossbones"></i> DANGER: High Voltage Components</h3>
+                    <p style="color: #f1f5f9; font-size: 1.3rem;"><strong>Never open or service these components unless you are trained:</strong></p>
+                </div>
+                <div class="grid-2" style="margin-top: 2rem;">
+                    <div class="icon-box" style="border-color: var(--danger);">
+                        <i class="fa-solid fa-plug" style="color: var(--danger);"></i>
+                        <h3>Power Supply Units (PSU)</h3>
+                        <p>Contains capacitors that store lethal voltage even when unplugged</p>
+                    </div>
+                    <div class="icon-box" style="border-color: var(--danger);">
+                        <i class="fa-solid fa-desktop" style="color: var(--danger);"></i>
+                        <h3>CRT Monitors</h3>
+                        <p>Can hold 25,000+ volts. Leave to certified professionals</p>
+                    </div>
+                </div>
+                <p style="text-align: center; margin-top: 2rem; font-size: 1.4rem; color: #ffffff; font-weight: 700;">
+                    <i class="fa-solid fa-exclamation-triangle" style="color: #fbbf24;"></i> <strong>Match power adapters to device specifications!</strong>
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 5: Fire Safety -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-fire-extinguisher"></i> Fire Safety</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3>Fire Extinguisher Types</h3>
+                        <div class="icon-box">
+                            <span class="badge badge-danger">Class C</span>
+                            <p><strong>For Electrical Fires</strong></p>
+                            <p>Use CO₂ or dry chemical extinguishers</p>
+                            <p style="font-size: 0.9rem; opacity: 0.8;">Never use water on electrical fires!</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h3>Emergency Procedures</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-1"></i> Know extinguisher locations</li>
+                            <li><i class="fa-solid fa-2"></i> Pull pin, aim at base of fire</li>
+                            <li><i class="fa-solid fa-3"></i> Squeeze handle, sweep side to side</li>
+                            <li><i class="fa-solid fa-4"></i> If fire spreads, evacuate immediately</li>
+                            <li><i class="fa-solid fa-5"></i> Call emergency services (911)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: ESD Protection -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-bolt"></i> Electrostatic Discharge (ESD)</h2>
+                <img src="images/esd_protection.png" alt="ESD Protection" class="slide-image">
+                <div class="question-box">
+                    <p style="font-size: 1.4rem; color: #ffffff;"><strong>What is ESD?</strong></p>
+                    <p style="font-size: 1.3rem; color: #f1f5f9;">Static electricity discharge between objects of different electrical potentials. Can be as high as 3,000-25,000 volts!</p>
+                </div>
+                <div class="grid-2" style="margin-top: 1rem;">
+                    <div>
+                        <h3>Why It's Dangerous</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-microchip"></i> Damages sensitive components</li>
+                            <li><i class="fa-solid fa-zap"></i> Often invisible to humans</li>
+                            <li><i class="fa-solid fa-skull"></i> Can cause immediate or latent failures</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Prevention Methods</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-hand"></i> Use ESD wrist strap</li>
+                            <li><i class="fa-solid fa-table"></i> Work on ESD mat</li>
+                            <li><i class="fa-solid fa-box"></i> Store in anti-static bags</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Equipment Hazards -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-radiation"></i> Equipment Hazards</h2>
+                <div class="grid-2">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-bolt-lightning" style="color: #fbbf24;"></i>
+                        <h3>ESD</h3>
+                        <p>Electrostatic Discharge</p>
+                        <p style="font-size: 0.9rem;">Static electricity damages components</p>
+                    </div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-magnet" style="color: #8b5cf6;"></i>
+                        <h3>EMI</h3>
+                        <p>Electromagnetic Interference</p>
+                        <p style="font-size: 0.9rem;">From motors, generators - distorts signals</p>
+                    </div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-tower-broadcast" style="color: #ec4899;"></i>
+                        <h3>RFI</h3>
+                        <p>Radio Frequency Interference</p>
+                        <p style="font-size: 0.9rem;">Affects wireless networks and communications</p>
+                    </div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-temperature-high" style="color: #ef4444;"></i>
+                        <h3>Climate</h3>
+                        <p>Temperature & Humidity</p>
+                        <p style="font-size: 0.9rem;">High temp = overheat, Low humidity = ESD</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Power Fluctuations -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-plug-circle-bolt"></i> Power Fluctuations</h2>
+                <div class="grid-2">
+                        <div class="icon-box" style="border-color: var(--danger);">
+                            <i class="fa-solid fa-power-off" style="color: var(--danger);"></i>
+                            <h3>Blackout</h3>
+                            <p>Complete loss of AC power</p>
+                            <span class="badge badge-danger">Most Severe</span>
+                        </div>
+                        <div class="icon-box" style="border-color: var(--warning);">
+                            <i class="fa-solid fa-battery-quarter" style="color: var(--warning);"></i>
+                            <h3>Brownout</h3>
+                            <p>Reduced voltage (below 80%)</p>
+                            <span class="badge badge-warning">Moderate</span>
+                        </div>
+                        <div class="icon-box" style="border-color: var(--warning);">
+                            <i class="fa-solid fa-arrow-up" style="color: var(--warning);"></i>
+                            <h3>Spike</h3>
+                            <p>Sudden short voltage increase</p>
+                            <span class="badge badge-warning">Brief</span>
+                        </div>
+                        <div class="icon-box" style="border-color: var(--danger);">
+                            <i class="fa-solid fa-arrow-trend-up" style="color: var(--danger);"></i>
+                            <h3>Surge</h3>
+                            <p>Dramatic voltage increase above normal</p>
+                            <span class="badge badge-danger">Damaging</span>
+                        </div>
+                    </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Power Surge Video Demonstration -->
+        <div class="slide">
+            <div class="content-card" style="text-align: center;">
+                <h2><i class="fa-solid fa-video"></i> Power Surge Demonstration</h2>
+                <p style="font-size: 1.3rem; margin-bottom: 2rem; color: #cbd5e1;">Watch how a power surge can damage electronic equipment</p>
+                <div style="max-width: 900px; margin: 0 auto;">
+                    <iframe width="100%" height="500" 
+                    src="https://www.youtube.com/embed/JYy_AAU_ylY?rel=0" allowfullscreen style="border-radius: 20px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);"></iframe>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <span class="badge badge-danger"><i class="fa-solid fa-exclamation-triangle"></i> Always Use Surge Protection</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Power Protection -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-shield-virus"></i> Power Protection Devices</h2>
+                <div class="grid-3">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-shield-halved" style="color: var(--success); font-size: 3rem;"></i>
+                        <h3>Surge Suppressor</h3>
+                        <p>Protects against surges and spikes</p>
+                        <span class="badge badge-success">Essential</span>
+                    </div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-battery-full" style="color: var(--primary); font-size: 3rem;"></i>
+                        <h3>UPS</h3>
+                        <p>Uninterruptible Power Supply - Continuous backup power</p>
+                        <span class="badge badge-info">Recommended</span>
+                    </div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-car-battery" style="color: var(--warning); font-size: 3rem;"></i>
+                        <h3>SPS</h3>
+                        <p>Standby Power Supply - Switches to battery when needed</p>
+                        <span class="badge badge-warning">Basic</span>
+                    </div>
+                </div>
+                <div class="answer-box" style="margin-top: 1rem;">
+                    <p style="font-size: 1rem;"><strong>Key Difference:</strong> UPS provides instant backup (no interruption), while SPS has a brief switching delay.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Hardware Tools -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-toolbox"></i> Hardware Tools</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3><i class="fa-solid fa-bolt"></i> ESD Tools</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-hand"></i> Anti-static wrist strap</li>
+                            <li><i class="fa-solid fa-table"></i> Anti-static mat</li>
+                            <li><i class="fa-solid fa-box"></i> Anti-static bags</li>
+                        </ul>
+                        <h3><i class="fa-solid fa-screwdriver"></i> Hand Tools</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-screwdriver"></i> Phillips & flathead screwdrivers</li>
+                            <li><i class="fa-solid fa-wrench"></i> Hex drivers & nut drivers</li>
+                            <li><i class="fa-solid fa-scissors"></i> Wire cutters & strippers</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3><i class="fa-solid fa-spray-can"></i> Cleaning Tools</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-wind"></i> Compressed air</li>
+                            <li><i class="fa-solid fa-droplet"></i> Isopropyl alcohol (90%+)</li>
+                            <li><i class="fa-solid fa-cloth"></i> Lint-free cloths</li>
+                        </ul>
+                        <h3><i class="fa-solid fa-stethoscope"></i> Diagnostic Tools</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-gauge"></i> Digital multimeter</li>
+                            <li><i class="fa-solid fa-plug"></i> Loopback adapter</li>
+                            <li><i class="fa-solid fa-thermometer"></i> Temperature monitor</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: MSDS & Environmental -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-leaf"></i> Environmental Safety (MSDS)</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0;"><i class="fa-solid fa-file-lines"></i> What is MSDS?</h3>
+                    <p><strong>Material Safety Data Sheet</strong> - Contains information about hazardous materials, handling, and disposal procedures.</p>
+                </div>
+                <div class="grid-2" style="margin-top: 2rem;">
+                    <div>
+                        <h3><i class="fa-solid fa-skull-crossbones"></i> Toxic Materials</h3>
+                        <div class="icon-box" style="border-color: var(--danger);">
+                            <p><strong>Batteries & CRTs contain:</strong></p>
+                            <ul style="text-align: left;">
+                                <li><i class="fa-solid fa-circle"></i> Lead (Pb)</li>
+                                <li><i class="fa-solid fa-circle"></i> Mercury (Hg)</li>
+                                <li><i class="fa-solid fa-circle"></i> Cadmium (Cd)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        <h3><i class="fa-solid fa-recycle"></i> Proper Disposal</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> Use certified e-waste recyclers</li>
+                            <li><i class="fa-solid fa-check"></i> Never throw in regular trash</li>
+                            <li><i class="fa-solid fa-check"></i> Follow local regulations</li>
+                            <li><i class="fa-solid fa-check"></i> Remove batteries before disposal</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Tutorial Q1 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-circle-question"></i> Tutorial Question 1</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0;">Q1: Why are safety procedures important for IT technicians?</h3>
+                </div>
+                <div class="answer-box">
+                    <h3 style="margin-top: 0; color: var(--success);"><i class="fa-solid fa-check-circle"></i> Answer:</h3>
+                    <p><strong>Safety procedures are critical for IT technicians to:</strong></p>
+                    <ul>
+                        <li><i class="fa-solid fa-user-shield"></i> <strong>Prevent Personal Injuries:</strong> Cuts, burns, electrical shock, eye damage, and potential fatalities</li>
+                        <li><i class="fa-solid fa-laptop"></i> <strong>Protect Equipment:</strong> Prevent damage to expensive computer components from ESD, power surges, or mishandling</li>
+                        <li><i class="fa-solid fa-building"></i> <strong>Workplace Safety:</strong> Maintain a safe environment for all personnel</li>
+                        <li><i class="fa-solid fa-gavel"></i> <strong>Legal Compliance:</strong> Meet OSHA and workplace safety regulations</li>
+                        <li><i class="fa-solid fa-dollar-sign"></i> <strong>Cost Savings:</strong> Avoid expensive repairs, replacements, and liability claims</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Tutorial Q2 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-circle-question"></i> Tutorial Question 2</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0;">Q2: How can ESD damage potential computer components?</h3>
+                </div>
+                <div class="answer-box">
+                    <h3 style="margin-top: 0; color: var(--success);"><i class="fa-solid fa-check-circle"></i> Answer:</h3>
+                    <p><strong>ESD Damage Mechanism:</strong></p>
+                    <div class="grid-2" style="margin-top: 0.8rem;">
+                        <div>
+                            <h3 style="font-size: 1.1rem;"><i class="fa-solid fa-1"></i> Charge Buildup</h3>
+                            <p style="font-size: 0.95rem;">Static electricity accumulates (3,000-25,000V)</p>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem;"><i class="fa-solid fa-2"></i> Potential Difference</h3>
+                            <p style="font-size: 0.95rem;">Objects have different electrical potentials</p>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem;"><i class="fa-solid fa-3"></i> Discharge Event</h3>
+                            <p style="font-size: 0.95rem;">Electricity jumps between them instantly</p>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem;"><i class="fa-solid fa-4"></i> Component Damage</h3>
+                            <p style="font-size: 0.95rem;">Discharge "fries" sensitive circuitry</p>
+                        </div>
+                    </div>
+                    <p style="margin-top: 0.8rem; font-size: 0.95rem;"><strong>Note:</strong> Discharges below 3,000V can still destroy components!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: Tutorial Q3 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-circle-question"></i> Tutorial Question 3</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0;">Q3: Differences between Blackout, Brownout, Spike, and Surge</h3>
+                </div>
+                <div class="answer-box">
+                    <h3 style="margin-top: 0; color: var(--success);"><i class="fa-solid fa-check-circle"></i> Answer:</h3>
+                    <div class="grid-2" style="margin-top: 0.8rem;">
+                        <div style="padding: 0.8rem; background: rgba(239, 68, 68, 0.1); border-radius: 10px;">
+                            <h3 style="margin: 0; font-size: 1.1rem;"><i class="fa-solid fa-power-off"></i> Blackout</h3>
+                            <p style="font-size: 0.95rem;"><strong>Complete loss of AC power</strong> - Most severe</p>
+                        </div>
+                        <div style="padding: 0.8rem; background: rgba(245, 158, 11, 0.1); border-radius: 10px;">
+                            <h3 style="margin: 0; font-size: 1.1rem;"><i class="fa-solid fa-battery-quarter"></i> Brownout</h3>
+                            <p style="font-size: 0.95rem;"><strong>Reduced voltage</strong> (below 80%) - Moderate</p>
+                        </div>
+                        <div style="padding: 0.8rem; background: rgba(245, 158, 11, 0.1); border-radius: 10px;">
+                            <h3 style="margin: 0; font-size: 1.1rem;"><i class="fa-solid fa-arrow-up"></i> Spike</h3>
+                            <p style="font-size: 0.95rem;"><strong>Sudden voltage increase</strong> - Very brief</p>
+                        </div>
+                        <div style="padding: 0.8rem; background: rgba(239, 68, 68, 0.1); border-radius: 10px;">
+                            <h3 style="margin: 0; font-size: 1.1rem;"><i class="fa-solid fa-arrow-trend-up"></i> Surge</h3>
+                            <p style="font-size: 0.95rem;"><strong>Dramatic voltage increase</strong> - Very damaging</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Tutorial Q4 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-circle-question"></i> Tutorial Question 4</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0;">Q4: Why is documentation an important part of the troubleshooting process?</h3>
+                </div>
+                <div class="answer-box">
+                    <h3 style="margin-top: 0; color: var(--success);"><i class="fa-solid fa-check-circle"></i> Answer:</h3>
+                    <p><strong>Documentation is crucial because it:</strong></p>
+                    <div class="grid-2" style="margin-top: 1rem;">
+                        <div class="icon-box">
+                            <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i>
+                            <h3>Historical Record</h3>
+                            <p>Tracks problem history and solutions for future reference</p>
+                        </div>
+                        <div class="icon-box">
+                            <i class="fa-solid fa-users" style="color: var(--secondary);"></i>
+                            <h3>Knowledge Transfer</h3>
+                            <p>Helps other technicians understand past issues and fixes</p>
+                        </div>
+                        <div class="icon-box">
+                            <i class="fa-solid fa-gauge-high" style="color: var(--success);"></i>
+                            <h3>Time Savings</h3>
+                            <p>Prevents repeating diagnostic steps for recurring problems</p>
+                        </div>
+                        <div class="icon-box">
+                            <i class="fa-solid fa-list-check" style="color: var(--warning);"></i>
+                            <h3>Consistency</h3>
+                            <p>Ensures standardized maintenance procedures across team</p>
+                        </div>
+                        <div class="icon-box">
+                            <i class="fa-solid fa-chart-line" style="color: var(--accent);"></i>
+                            <h3>Pattern Recognition</h3>
+                            <p>Identifies recurring issues and root causes</p>
+                        </div>
+                        <div class="icon-box">
+                            <i class="fa-solid fa-gavel" style="color: var(--primary);"></i>
+                            <h3>Legal Protection</h3>
+                            <p>Provides evidence of proper procedures and due diligence</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Summary -->
+        <div class="slide">
+            <div class="content-card" style="text-align: center;">
+                <h2><i class="fa-solid fa-check-circle"></i> Summary</h2>
+                <div class="grid-3" style="margin: 2rem 0;">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-shield-halved" style="color: var(--success); font-size: 3rem;"></i>
+                        <h3>Safety First</h3>
+                        <p>Always prioritize personal and equipment safety</p>
+                    </div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-bolt" style="color: var(--warning); font-size: 3rem;"></i>
+                        <h3>ESD Protection</h3>
+                        <p>Use proper grounding and anti-static equipment</p>
+                    </div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-tools" style="color: var(--primary); font-size: 3rem;"></i>
+                        <h3>Right Tools</h3>
+                        <p>Use appropriate tools for each task</p>
+                    </div>
+                </div>
+                <div style="margin-top: 3rem;">
+                    <p style="font-size: 1.8rem; margin-bottom: 1.5rem; font-weight: 700; color: #ffffff;">Key Takeaways</p>
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <span class="badge badge-danger">High Voltage = Danger</span>
+                        <span class="badge badge-warning">ESD Kills Components</span>
+                        <span class="badge badge-success">Document Everything</span>
+                        <span class="badge badge-info">Proper Disposal</span>
+                    </div>
+                </div>
+                <p style="margin-top: 2rem; font-size: 1.2rem; opacity: 0.8;">Test your knowledge with the quiz!</p>
+            </div>
+        </div>
+
+        <!-- Slide 17: MCQ 1 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-question-circle"></i> Question 1 of 10</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0; font-size: 1.4rem;">What voltage can static electricity reach that can damage computer components?</h3>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>A)</strong> 100-500 volts</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>B)</strong> 1,000-2,000 volts</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(16, 185, 129, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>C)</strong> 3,000-25,000 volts</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>D)</strong> 50,000-100,000 volts</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: MCQ 2 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-question-circle"></i> Question 2 of 10</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0; font-size: 1.4rem;">Which type of fire extinguisher should be used for electrical fires?</h3>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>A)</strong> Class A (Water-based)</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>B)</strong> Class B (Foam)</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(16, 185, 129, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>C)</strong> Class C (CO₂ or dry chemical)</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>D)</strong> Class D (Metal fires)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 19: MCQ 3 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-question-circle"></i> Question 3 of 10</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0; font-size: 1.4rem;">What is a brownout?</h3>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>A)</strong> Complete loss of power</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(16, 185, 129, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>B)</strong> Reduced voltage below 80%</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>C)</strong> Sudden voltage increase</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>D)</strong> Brief voltage spike</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: MCQ 4 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-question-circle"></i> Question 4 of 10</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0; font-size: 1.4rem;">What does UPS stand for?</h3>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>A)</strong> Universal Power System</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(16, 185, 129, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>B)</strong> Uninterruptible Power Supply</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>C)</strong> Unified Protection System</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>D)</strong> Ultimate Power Source</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 21: MCQ 5 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-question-circle"></i> Question 5 of 10</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0; font-size: 1.4rem;">Which component should NEVER be opened by untrained technicians due to high voltage?</h3>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>A)</strong> RAM modules</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(16, 185, 129, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>B)</strong> Power Supply Unit (PSU)</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>C)</strong> Hard drives</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>D)</strong> Network cards</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: MCQ 6 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-question-circle"></i> Question 6 of 10</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0; font-size: 1.4rem;">What does EMI stand for?</h3>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>A)</strong> Electrical Monitoring Interface</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(16, 185, 129, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>B)</strong> Electromagnetic Interference</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>C)</strong> Electronic Maintenance Indicator</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>D)</strong> Energy Management Interface</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: MCQ 7 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-question-circle"></i> Question 7 of 10</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0; font-size: 1.4rem;">What does MSDS stand for?</h3>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(16, 185, 129, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>A)</strong> Material Safety Data Sheet</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>B)</strong> Maintenance Service Data System</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>C)</strong> Manufacturing Standards Data Sheet</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>D)</strong> Mechanical Safety Documentation System</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 24: MCQ 8 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-question-circle"></i> Question 8 of 10</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0; font-size: 1.4rem;">Which tool is essential for preventing ESD damage?</h3>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>A)</strong> Screwdriver</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(16, 185, 129, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>B)</strong> Anti-static wrist strap</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>C)</strong> Multimeter</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>D)</strong> Wire cutters</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 25: MCQ 9 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-question-circle"></i> Question 9 of 10</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0; font-size: 1.4rem;">What is the main difference between UPS and SPS?</h3>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>A)</strong> UPS is cheaper than SPS</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(16, 185, 129, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>B)</strong> UPS provides instant backup, SPS has switching delay</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>C)</strong> SPS lasts longer than UPS</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>D)</strong> They are the same thing</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 26: MCQ 10 -->
+        <div class="slide">
+            <div class="content-card">
+                <h2><i class="fa-solid fa-question-circle"></i> Question 10 of 10</h2>
+                <div class="question-box">
+                    <h3 style="margin-top: 0; font-size: 1.4rem;">Which toxic materials are commonly found in batteries and CRT monitors?</h3>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>A)</strong> Copper, Aluminum, Iron</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(16, 185, 129, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>B)</strong> Lead, Mercury, Cadmium</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>C)</strong> Gold, Silver, Platinum</p>
+                    </div>
+                    <div class="icon-box" style="margin: 1rem 0; cursor: pointer; text-align: left;" onclick="this.style.background='rgba(239, 68, 68, 0.3)'">
+                        <p style="font-size: 1.2rem; margin: 0;"><strong>D)</strong> Zinc, Tin, Nickel</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 27: Quiz Complete -->
+        <div class="slide">
+            <div class="content-card" style="text-align: center;">
+                <i class="fa-solid fa-trophy" style="font-size: 5rem; color: #f59e0b; margin-bottom: 2rem; animation: pulse 2s infinite;"></i>
+                <h1>Quiz Complete!</h1>
+                <p style="font-size: 1.8rem; margin: 2rem 0; color: #ffffff;">Great job testing your knowledge!</p>
+                <div style="margin-top: 3rem;">
+                    <p style="font-size: 1.3rem; color: #cbd5e1; margin-bottom: 2rem;">Review the slides to reinforce your learning</p>
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <span class="badge badge-success"><i class="fa-solid fa-check"></i> 10 Questions Completed</span>
+                        <span class="badge badge-info"><i class="fa-solid fa-graduation-cap"></i> Keep Learning</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()" title="Previous Slide">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button class="nav-btn" onclick="nextSlide()" title="Next Slide">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progress = document.getElementById('progress');
+        const counter = document.getElementById('counter');
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+            
+            // Update progress bar
+            const progressWidth = ((currentSlide + 1) / totalSlides) * 100;
+            progress.style.width = `${progressWidth}%`;
+            
+            // Update counter (now 27 slides total)
+            counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        // Keyboard navigation (supports arrow keys, space, and presentation clickers)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                currentSlide = 0;
+                updateSlides();
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                currentSlide = totalSlides - 1;
+                updateSlides();
+            }
+        });
+
+        // Touch/swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                nextSlide();
+            }
+            if (touchEndX > touchStartX + 50) {
+                prevSlide();
+            }
+        }
+
+        // Initialize
+        updateSlides();
+
+        // Add pulse animation to icons
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Fullscreen functionality
+        function toggleFullscreen() {
+            const fullscreenIcon = document.getElementById('fullscreenIcon');
+            
+            if (!document.fullscreenElement) {
+                // Enter fullscreen
+                document.documentElement.requestFullscreen().then(() => {
+                    fullscreenIcon.classList.remove('fa-expand');
+                    fullscreenIcon.classList.add('fa-compress');
+                }).catch(err => {
+                    console.log('Error attempting to enable fullscreen:', err);
+                });
+            } else {
+                // Exit fullscreen
+                document.exitFullscreen().then(() => {
+                    fullscreenIcon.classList.remove('fa-compress');
+                    fullscreenIcon.classList.add('fa-expand');
+                }).catch(err => {
+                    console.log('Error attempting to exit fullscreen:', err);
+                });
+            }
+        }
+
+        // Listen for fullscreen changes (e.g., when user presses ESC)
+        document.addEventListener('fullscreenchange', () => {
+            const fullscreenIcon = document.getElementById('fullscreenIcon');
+            if (document.fullscreenElement) {
+                fullscreenIcon.classList.remove('fa-expand');
+                fullscreenIcon.classList.add('fa-compress');
+            } else {
+                fullscreenIcon.classList.remove('fa-compress');
+                fullscreenIcon.classList.add('fa-expand');
+            }
+        });
+    </script>
+</body>
+</html>
